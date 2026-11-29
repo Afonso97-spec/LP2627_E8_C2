@@ -2,6 +2,7 @@ package com.upt.lp.perdidosapi.service;
 
 import java.util.List;
 
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,7 @@ import com.upt.lp.perdidosapi.entity.Registo;
 import com.upt.lp.perdidosapi.entity.SubCategoria;
 import com.upt.lp.perdidosapi.entity.Utilizador;
 import com.upt.lp.perdidosapi.entityDTOs.RegistoDTO;
+import com.upt.lp.perdidosapi.entityDTOs.HistoricoRegistosDTO;
 import com.upt.lp.perdidosapi.mapper.RegistoMapper;
 import com.upt.lp.perdidosapi.repository.AdministradorRepository;
 import com.upt.lp.perdidosapi.repository.CategoriaRepository;
@@ -45,6 +47,7 @@ public class RegistoService {
     	this.subcategoriaRepository = subcategoriaRepository;
     	this.marcaRepository = marcaRepository;
 	
+    	
     }
     
     public List<RegistoDTO> listar(){
@@ -90,7 +93,20 @@ public class RegistoService {
         return RegistoMapper.toDTO(guardado);
     }
     
-    
+    public HistoricoRegistosDTO consultarHistorico() {
+        List<RegistoDTO> registos = repository.findAllByOrderByDataDescHoraDesc()
+                .stream() //Abre um fluxo de dados sobre a lista de entidades Registo vinda da base de dados.
+                .map(RegistoMapper::toDTO)//Aplica o método toDTO a cada entidade da lista, convertendo-a num RegistoDTO
+                .toList();//Recolhe todos os RegistoDTO convertidos numa lista
+
+        String mensagem = "";
+
+        if (registos.isEmpty()) {
+            mensagem = "Não existem ocorrências registadas.";
+        }
+
+        return new HistoricoRegistosDTO(mensagem, registos);
+    }
     
     @Transactional
     public void eliminarRegisto(long id, long codigoFuncionario) {
