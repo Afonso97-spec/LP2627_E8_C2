@@ -69,19 +69,28 @@ public class RegistoService {
     	return RegistoMapper.toDTO(repository.save(registo));
     	
     }
+    //Tomás |
+    //      v
     
-    @Transactional
+    @Transactional //Garante que todas as operações feitas dentro deste método na base de dados funcionam como uma unidade indivisível.
     public RegistoDTO atualizarDTO(long id, RegistoDTO dto) {
-        Registo registo = procurarRegisto(id);
+        Registo registo = procurarRegisto(id); //Chama o método procurar registo que vai buscar o registo à base de dados pelo seu id
         validarRegisto(dto);
+
+        if (!registo.getUtilizador().getCodigo().equals(dto.utilizadorId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Só pode alterar registos realizados por si.");
+        }
 
         RegistoMapper.atualizarCampos(dto, registo);
         associarEntidades(registo, dto);
 
         Registo guardado = repository.save(registo);
         return RegistoMapper.toDTO(guardado);
-        
     }
+    
+    
     
     @Transactional
     public void eliminarRegisto(long id, long codigoFuncionario) {
