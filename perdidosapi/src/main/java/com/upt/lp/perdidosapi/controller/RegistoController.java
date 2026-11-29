@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.upt.lp.perdidosapi.entityDTOs.RegistoDTO;
+import com.upt.lp.perdidosapi.entityDTOs.HistoricoRegistosDTO;
 import com.upt.lp.perdidosapi.service.RegistoService;
 
 @RestController
@@ -42,6 +43,11 @@ public class RegistoController {
     	
         return service.obterRegisto(id);
         
+    }
+    
+    @GetMapping("/historico")
+    public HistoricoRegistosDTO consultarHistorico() {
+        return service.consultarHistorico();
     }
 
     @PostMapping
