@@ -11,8 +11,7 @@ public final class SubCategoriaMapper {
 
     public static SubCategoriaDTO toDTO(SubCategoria subCategoria) {
     	
-        Long categoriaId = subCategoria.getCategoria() == null
-                ? null : subCategoria.getCategoria().getId();
+        Long categoriaId = subCategoria.getCategoria() == null ? null : subCategoria.getCategoria().getId();
         
         return new SubCategoriaDTO(subCategoria.getId(),subCategoria.getNome(), categoriaId);
     }
