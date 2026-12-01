@@ -135,12 +135,15 @@ public class RegistoService {
     }
     
     private void validarRegisto(RegistoDTO dto) {
-        if (dto.utilizadorId() == null || dto.categoriaId() == null || dto.titulo() == null || dto.titulo().isBlank()
-                || dto.descricao() == null || dto.descricao().isBlank() || dto.data() == null || dto.estado() == null) {
+        if (dto.utilizadorId() == null || dto.categoriaId() == null
+                || dto.subcategoriaId() == null || dto.titulo() == null
+                || dto.titulo().isBlank() || dto.descricao() == null
+                || dto.descricao().isBlank() || dto.data() == null
+                || dto.estado() == null) {
         	
-            throw new ResponseStatusException( HttpStatus.BAD_REQUEST, 
-            									"Os campos utilizadorId, categoriaId, titulo, descricao, "
-            									+ "data e estado são obrigatórios.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Os campos utilizadorId, categoriaId, subcategoriaId, titulo, "
+                    + "descricao, data e estado são obrigatórios.");
         }
     }
     

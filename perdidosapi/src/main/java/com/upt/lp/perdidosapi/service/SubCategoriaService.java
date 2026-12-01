@@ -46,11 +46,10 @@ public class SubCategoriaService {
      * @param id
      * @return subcategoria encontrada ou mensagem de erro.
      */
+    @Transactional(readOnly = true)
     public SubCategoria procurarSubCategoria(long id) {
-    	
-        return subcategoriaRepository.findAll().stream()
-                .filter(subcategoria -> subcategoria.getId() == id)
-                .findFirst()
+
+        return subcategoriaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Subcategoria não encontrada"));
     }
@@ -78,6 +77,7 @@ public class SubCategoriaService {
      * @param nome
      * @return regista a nova subcategoria ou mensagem de erro
      */
+    @Transactional
     public SubCategoria registarSubCategoria(long idCategoria, String nome) {
     	
         validarNome(nome, "subcategoria");
@@ -106,6 +106,7 @@ public class SubCategoriaService {
      * @param novoNome
      * @return a categoria ja editada ou mensagem de erro
      */
+    @Transactional
     public SubCategoria editarSubCategoria(long idCategoria, long idSubcategoria, String novoNome) {
     	
         validarNome(novoNome, "subcategoria");
@@ -133,6 +134,7 @@ public class SubCategoriaService {
      * @param id
      * @return elimina a subcategoria ou mensagem de erro
      */
+    @Transactional
     public void eliminarSubCategoria(long idCategoria, long idSubcategoria) {
     	
         SubCategoria subcategoria = procurarSubCategoria(idSubcategoria);
@@ -154,9 +156,7 @@ public class SubCategoriaService {
      */
     private Categoria procurarCategoria(long id) {
     	
-        return categoriaRepository.findAll().stream()
-                .filter(categoria -> categoria.getId() == id)
-                .findFirst()
+        return categoriaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Categoria não encontrada"));
     }
