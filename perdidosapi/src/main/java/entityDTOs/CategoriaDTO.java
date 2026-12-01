@@ -1,5 +1,5 @@
 package entityDTOs;
 
-public record CategoriaDTO() {
+public record CategoriaDTO(Integer id, String nome) {
 
 }
