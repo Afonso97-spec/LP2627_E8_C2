@@ -9,6 +9,7 @@ import com.upt.lp.perdidosapi.entityDTOs.CriarUtilizadoresDTO;
 import com.upt.lp.perdidosapi.entityDTOs.UtilizadorDTO;
 import com.upt.lp.perdidosapi.mapper.UtilizadorMapper;
 import com.upt.lp.perdidosapi.repository.UtilizadorRepository;
+import java.util.List;
 
 @Service
 public class UtilizadorService {
@@ -58,5 +59,12 @@ public class UtilizadorService {
         }
 
         return UtilizadorMapper.toDTO(utilizador);
+    }
+    
+    public List<UtilizadorDTO> listarUtilizadores() {
+        return utilizadorRepository.findAll()
+                .stream()
+                .map(UtilizadorMapper::toDTO)
+                .toList();
     }
 }

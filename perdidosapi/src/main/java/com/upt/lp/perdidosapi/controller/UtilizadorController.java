@@ -14,6 +14,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.upt.lp.perdidosapi.entityDTOs.CriarUtilizadoresDTO;
 import com.upt.lp.perdidosapi.entityDTOs.UtilizadorDTO;
 import com.upt.lp.perdidosapi.service.UtilizadorService;
+import java.util.List;
 
 @RestController //Diz ao Spring que esta classe vai responder a pedidos web e que os dados devolvidos devem ser convertidos automaticamente para JSON.
 @RequestMapping("/api/utilizadores") // Define o endereço base (URL) para todos os métodos desta classe.
@@ -43,5 +44,10 @@ public class UtilizadorController {
     @GetMapping("/{codigo}") //Este método responde a pedidos HTTP GET
     public UtilizadorDTO obter(@PathVariable("codigo") long codigo) { //Extrai o número que vem no próprio URL e coloca-o na variável codigo
         return service.obterUtilizador(codigo);
+    }
+    
+    @GetMapping
+    public List<UtilizadorDTO> listar() {
+        return service.listarUtilizadores();
     }
 }
