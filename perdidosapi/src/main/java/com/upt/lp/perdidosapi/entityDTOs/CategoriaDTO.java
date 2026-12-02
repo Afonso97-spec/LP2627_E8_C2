@@ -1,6 +1,11 @@
 package com.upt.lp.perdidosapi.entityDTOs;
 
-public record CategoriaDTO(Long id, String nome) {
+import io.swagger.v3.oas.annotations.media.Schema;
 
-}
+public record CategoriaDTO(
+        @Schema(accessMode = Schema.AccessMode.READ_ONLY)
+        Long id,
 
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "Vestuário")
+        String nome
+) {}
