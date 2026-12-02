@@ -54,7 +54,7 @@ O objetivo do sistema é auxiliar os alunos a recuperarem os seus objetos perdid
 Com o MySQL em execução, cria a base de dados de desenvolvimento:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS perdidosapi CHARACTER SET utf8mb4;
+CREATE DATABASE perdidosapi;
 ```
 
 Configura a ligação em `src/main/resources/application.properties`. Este exemplo lê as credenciais das variáveis de ambiente `DB_USER` e `DB_PASSWORD`:
