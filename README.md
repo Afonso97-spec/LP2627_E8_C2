@@ -4,7 +4,7 @@ Engenharia Informática | Laboratório de Programação - 2026/2027
 
 ## Descrição
 
-Sistema de achados e perdidos para a universidade.
+API REST para registar e consultar objetos perdidos e encontrados. Cada registo identifica o utilizador que o criou, a categoria e a subcategoria do objeto. Também permite indicar a marca, o local e a hora da ocorrência, atualizar o estado do objeto e consultar o histórico.
 
 ## Objetivo
 
