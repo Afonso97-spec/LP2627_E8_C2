@@ -95,6 +95,7 @@ No Windows PowerShell, usa `.\mvnw.cmd` em vez de `./mvnw`.
 
 - [Swagger UI](http://localhost:8080/swagger-ui.html) — permite explorar os pedidos, enviar dados e consultar as respostas.
 - [OpenAPI em JSON](http://localhost:8080/v3/api-docs) — apresenta a especificação gerada pela aplicação em execução.
+- [Swagger Editor](https://editor.swagger.io/) — abre o ficheiro `docs/openapi.json` do projeto e cola o seu conteúdo no editor para visualizar a documentação e verificar a especificação.
 
 Com o perfil `dev` ativo, a versão documentada disponibiliza **29 operações em seis grupos**, incluindo os pedidos de administradores.
 
