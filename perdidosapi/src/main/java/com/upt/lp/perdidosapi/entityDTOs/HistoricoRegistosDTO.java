@@ -2,8 +2,12 @@ package com.upt.lp.perdidosapi.entityDTOs;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public record HistoricoRegistosDTO(
-        String mensagem,//Um texto explicativo sobre o resultado da pesquisa
-        List<RegistoDTO> registos//A coleção propriamente dita dos itens encontrados, onde cada item já está convertido no formato seguro
-        
+        @Schema(description = "Mensagem apresentada quando não existem ocorrências.")
+        String mensagem,
+
+        @Schema(description = "Registos ordenados por data e hora decrescentes.")
+        List<RegistoDTO> registos
 ) {}
