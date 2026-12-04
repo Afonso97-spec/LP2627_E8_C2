@@ -51,16 +51,33 @@ public class RegistoService {
     	
     }
     
+    /**
+     * Lista todos os registos.
+     * @return lista dos registos em formato DTO
+     */
+    
     public List<RegistoDTO> listar(){
     	
     	return repository.findAll().stream().map(RegistoMapper::toDTO).toList();
 
     }
     
+    /**
+     * Consulta um registo pelo seu id.
+     * @param id do registo
+     * @return o registo encontrado em formato DTO
+     * */
+    
     public RegistoDTO obterRegisto(long id) {
     	return RegistoMapper.toDTO(procurarRegisto(id));
 
     }
+    
+    /**
+     * US01 / US05 - Registar um objeto perdido ou encontrado.
+     * @param dto dados da ocorrência
+     * @return o registo criado com o id gerado
+     * */
     
     @Transactional
     public RegistoDTO criarRegisto(RegistoDTO dto) {
@@ -74,7 +91,14 @@ public class RegistoService {
     	
     }
     //Tomás |
-    //      v
+    //      
+    
+    /**
+     * Edita um registo de objetos perdidos ou encontrados.
+     * @param id do registo
+     * @param dto novos dados da ocorrência
+     * @return o registo atualizado em formato DTO
+     * */
     
     @Transactional //Garante que todas as operações feitas dentro deste método na base de dados funcionam como uma unidade indivisível.
     public RegistoDTO atualizarDTO(long id, RegistoDTO dto) {
@@ -94,6 +118,11 @@ public class RegistoService {
         return RegistoMapper.toDTO(guardado);
     }
     
+    /**
+     * US03 - Consulta o histórico de registos por ordem decrescente de data e hora.
+     * @return o histórico ordenado, com uma mensagem caso esteja vazio
+     */
+    
     public HistoricoRegistosDTO consultarHistorico() {
         List<RegistoDTO> registos = repository.findAllByOrderByDataDescHoraDesc()
                 .stream() //Abre um fluxo de dados sobre a lista de entidades Registo vinda da base de dados.
@@ -109,6 +138,12 @@ public class RegistoService {
         return new HistoricoRegistosDTO(mensagem, registos);
     }
     
+    /**
+     * Elimina um registo após verificar o código de funcionário.
+     * @param id identificador do registo
+     * @param codigoFuncionario
+     * */
+    
     @Transactional
     public void eliminarRegisto(long id, long codigoFuncionario) {
         if (!administradorRepository.existsById(codigoFuncionario)) {
@@ -119,6 +154,12 @@ public class RegistoService {
     	repository.delete(registo);
     	
     }
+    
+    /**
+     * Procura um registo na base de dados.
+     * @param id identificador do registo
+     * @return a entidade encontrada
+     * */
     
     private Registo procurarRegisto(long id) {
     	
@@ -134,6 +175,11 @@ public class RegistoService {
     	
     }
     
+    /**
+     * Verifica os campos obrigatórios da ocorrência.
+     * @param dto dados do registo a validar
+     * */
+    
     private void validarRegisto(RegistoDTO dto) {
         if (dto.utilizadorId() == null || dto.categoriaId() == null
                 || dto.subcategoriaId() == null || dto.titulo() == null
@@ -146,6 +192,12 @@ public class RegistoService {
                     + "descricao, data e estado são obrigatórios.");
         }
     }
+    
+    /**
+     * Associa ao registo as entidades indicadas pelos seus identificadores.
+     * @param registo que recebe as associações
+     * @param dto dados com os identificadores das entidades
+     * */
     
     private void associarEntidades(Registo registo, RegistoDTO dto) {
     	
@@ -201,6 +253,13 @@ public class RegistoService {
         registo.setMarca(marca);
         
     }
+    
+    /**
+     * Cria uma exceção para indicar que uma entidade não foi encontrada.
+     * @param entidade nome do tipo de entidade procurada
+     * @param id identificador procurado
+     * @return a exceção correspondente ao estado HTTP 404
+     */
     
     private ResponseStatusException inexistente(String entidade, long id) {
         

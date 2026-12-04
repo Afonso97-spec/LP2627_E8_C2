@@ -19,6 +19,12 @@ public class UtilizadorService {
     public UtilizadorService(UtilizadorRepository utilizadorRepository) {
         this.utilizadorRepository = utilizadorRepository;
     }
+    
+    /**
+    * US20 - Regista um novo utilizador.
+    * @param dto nome, email e palavra-passe do utilizador
+    * @return utilizador criado, com o código gerado, o nome e o email
+    */
 
     public UtilizadorDTO registarUtilizador(CriarUtilizadoresDTO dto) { //Este método valida os dados recebidos, verifica duplicados e guarda o novo utilizador
         if (dto.nome() == null || dto.nome().isBlank()
@@ -48,6 +54,12 @@ public class UtilizadorService {
 
         return UtilizadorMapper.toDTO(guardado);
     }
+    
+    /**
+     * Consulta um utilizador pelo seu código.
+     * @param código do utilizador
+     * @return o utilizador encontrado em formato DTO
+     */
 
     public UtilizadorDTO obterUtilizador(long codigo) { //Este método procura um utilizador específico pelo seu ID 
         Utilizador utilizador = utilizadorRepository.findById(codigo).orElse(null);
@@ -60,6 +72,11 @@ public class UtilizadorService {
 
         return UtilizadorMapper.toDTO(utilizador);
     }
+    
+    /**
+     * Lista todos os utilizadores.
+     * @return a lista de utilizadores em formato DTO ou uma lista vazia se não existirem utilizadores
+     */
     
     public List<UtilizadorDTO> listarUtilizadores() {
         return utilizadorRepository.findAll()
