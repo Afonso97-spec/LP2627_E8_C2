@@ -43,9 +43,9 @@ public class UtilizadorController {
             content = @Content(schema = @Schema(type = "object")))
     @PostMapping
     public ResponseEntity<UtilizadorDTO> registar(@RequestBody CriarUtilizadoresDTO dto) {
-        UtilizadorDTO criado = service.registarUtilizador(dto);
+        UtilizadorDTO criado = service.registarUtilizador(dto);//manda para o service
 
-        URI localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()
+        URI localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()// Pega no endereço exato do pedido atual
                 .path("/{codigo}")
                 .buildAndExpand(criado.codigo())
                 .toUri();

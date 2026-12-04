@@ -12,7 +12,7 @@ import com.upt.lp.perdidosapi.entityDTOs.AdministradorDTO;
 import com.upt.lp.perdidosapi.repository.AdministradorRepository;
 
 @Service
-@Transactional(readOnly = true)
+@Transactional(readOnly = true) //todos os métodos desta classe são apenas de leitura 
 public class AdministradorService {
 
     private final AdministradorRepository repository;
@@ -38,7 +38,7 @@ public class AdministradorService {
                     "O nome do administrador é obrigatório.");
         }
 
-        if (dto.email() == null
+        if (dto.email() == null //Verifica de forma mais rigorosa do que antes se o email tem texto antes do @
                 || !dto.email().trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -59,8 +59,9 @@ public class AdministradorService {
 
         entityManager.persist(administrador);
         return toDTO(administrador);
+        //Porque aqui o codigoFuncionario não é gerado automaticamente 
     }
-
+//Procura o administrador pelo seu código. Se não encontrar, lança um erro 404
     public AdministradorDTO obterAdministrador(long codigoFuncionario) {
         Administrador administrador = repository.findById(codigoFuncionario)
                 .orElse(null);
