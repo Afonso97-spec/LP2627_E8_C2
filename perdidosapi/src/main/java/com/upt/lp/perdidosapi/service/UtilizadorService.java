@@ -1,6 +1,9 @@
 package com.upt.lp.perdidosapi.service;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -9,25 +12,26 @@ import com.upt.lp.perdidosapi.entityDTOs.CriarUtilizadoresDTO;
 import com.upt.lp.perdidosapi.entityDTOs.UtilizadorDTO;
 import com.upt.lp.perdidosapi.mapper.UtilizadorMapper;
 import com.upt.lp.perdidosapi.repository.UtilizadorRepository;
-import java.util.List;
 
 @Service
 public class UtilizadorService {
 
     private final UtilizadorRepository utilizadorRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UtilizadorService(UtilizadorRepository utilizadorRepository) {
+    public UtilizadorService(
+            UtilizadorRepository utilizadorRepository,
+            PasswordEncoder passwordEncoder) {
         this.utilizadorRepository = utilizadorRepository;
+        this.passwordEncoder = passwordEncoder;
     }
-    
-    /**
-    * US20 - Regista um novo utilizador.
-    * @param dto nome, email e palavra-passe do utilizador
-    * @return utilizador criado, com o código gerado, o nome e o email
-    */
 
-    public UtilizadorDTO registarUtilizador(CriarUtilizadoresDTO dto) { //Este método valida os dados recebidos, verifica duplicados e guarda o novo utilizador
-        if (dto.nome() == null || dto.nome().isBlank()
+    /**
+     * Regista um Utilizador, guardando a palavra-passe como hash.
+     */
+    public UtilizadorDTO registarUtilizador(CriarUtilizadoresDTO dto) {
+        if (dto == null
+                || dto.nome() == null || dto.nome().isBlank()
                 || dto.email() == null || dto.email().isBlank()
                 || dto.password() == null || dto.password().isBlank()) {
             throw new ResponseStatusException(
@@ -49,20 +53,22 @@ public class UtilizadorService {
                     "Já existe uma conta com esse email.");
         }
 
-        Utilizador novoUtilizador = UtilizadorMapper.toEntity(dto);
+        String passwordHash = passwordEncoder.encode(dto.password());
+
+        Utilizador novoUtilizador =
+                UtilizadorMapper.toEntity(dto, passwordHash);
+
         Utilizador guardado = utilizadorRepository.save(novoUtilizador);
 
         return UtilizadorMapper.toDTO(guardado);
     }
-    
-    /**
-     * Consulta um utilizador pelo seu código.
-     * @param código do utilizador
-     * @return o utilizador encontrado em formato DTO
-     */
 
-    public UtilizadorDTO obterUtilizador(long codigo) { //Este método procura um utilizador específico pelo seu ID 
-        Utilizador utilizador = utilizadorRepository.findById(codigo).orElse(null);
+    /**
+     * Consulta um Utilizador pelo seu código.
+     */
+    public UtilizadorDTO obterUtilizador(long codigo) {
+        Utilizador utilizador =
+                utilizadorRepository.findById(codigo).orElse(null);
 
         if (utilizador == null) {
             throw new ResponseStatusException(
@@ -72,12 +78,10 @@ public class UtilizadorService {
 
         return UtilizadorMapper.toDTO(utilizador);
     }
-    
+
     /**
-     * Lista todos os utilizadores.
-     * @return a lista de utilizadores em formato DTO ou uma lista vazia se não existirem utilizadores
+     * Lista os Utilizadores.
      */
-    
     public List<UtilizadorDTO> listarUtilizadores() {
         return utilizadorRepository.findAll()
                 .stream()

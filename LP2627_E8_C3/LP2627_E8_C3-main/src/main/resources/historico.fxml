@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.lp.equipa8.cliente.controller.HistoricoController"
+      fx:id="painel"
+      stylesheets="@styles.css"
+      styleClass="registos"
+      spacing="18">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <VBox spacing="4">
+            <Label text="PERDIDOS E ACHADOS" styleClass="seccao"/>
+            <Label text="Histórico de registos" styleClass="titulo"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="atualizarButton" text="Atualizar" onAction="#atualizar"/>
+    </HBox>
+    <Label text="Consulta as ocorrências por data e hora, das mais recentes para as mais antigas."
+           styleClass="descricao"/>
+    <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="idColuna" text="ID" prefWidth="80"/>
+            <TableColumn fx:id="objetoColuna" text="Objeto" prefWidth="260"/>
+            <TableColumn fx:id="dataColuna" text="Data" prefWidth="150"/>
+            <TableColumn fx:id="horaColuna" text="Hora" prefWidth="130"/>
+            <TableColumn fx:id="estadoColuna" text="Estado" prefWidth="160"/>
+        </columns>
+    </TableView>
+    <HBox styleClass="history-footer" alignment="CENTER_LEFT" spacing="12">
+        <Label fx:id="selecionadoLabel" text="Seleciona um registo para ver os detalhes."
+               styleClass="history-selection" HBox.hgrow="ALWAYS" wrapText="true"/>
+        <Label fx:id="aviso" styleClass="form-feedback" wrapText="true"/>
+        <Button fx:id="eliminarButton" text="Eliminar" onAction="#eliminar"
+                styleClass="perigo" disable="true"/>
+    </HBox>
+</VBox>

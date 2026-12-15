@@ -1,4 +1,3 @@
-
 package com.upt.lp.perdidosapi.mapper;
 
 import com.upt.lp.perdidosapi.entity.Utilizador;
@@ -7,17 +6,19 @@ import com.upt.lp.perdidosapi.entityDTOs.UtilizadorDTO;
 
 public class UtilizadorMapper {
 
-    private UtilizadorMapper() { //Isto impede que alguém instancie esta classe 
+    private UtilizadorMapper() {
     }
 
-    public static Utilizador toEntity(CriarUtilizadoresDTO dto) { //Converte os dados recebidos quando alguém quer registar um utilizador
+    public static Utilizador toEntity(
+            CriarUtilizadoresDTO dto,
+            String passwordHash) {
         return new Utilizador(
-                dto.nome().trim(), // .trim() -> limpar espaços em branco acidentais 
+                dto.nome().trim(),
                 dto.email().trim(),
-                dto.password());
+                passwordHash);
     }
 
-    public static UtilizadorDTO toDTO(Utilizador utilizador) { //Faz o caminho inverso
+    public static UtilizadorDTO toDTO(Utilizador utilizador) {
         return new UtilizadorDTO(
                 utilizador.getCodigo(),
                 utilizador.getNome(),
