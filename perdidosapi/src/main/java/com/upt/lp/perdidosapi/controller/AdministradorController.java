@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.upt.lp.perdidosapi.entityDTOs.AdministradorDTO;
+import com.upt.lp.perdidosapi.entityDTOs.CriarAdministradorDTO;
 import com.upt.lp.perdidosapi.service.AdministradorService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +21,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @Profile("dev")
 @RequestMapping("/api/administradores")
-@Tag(name = "Administradores", description = "Administradores de teste do perfil dev.")
+@Tag(name = "Administradores",
+        description = "Administradores de teste do perfil dev.")
 public class AdministradorController {
 
     private final AdministradorService service;
@@ -30,21 +32,29 @@ public class AdministradorController {
     }
 
     @Operation(summary = "Criar administrador",
-            description = "Indica um código de funcionário positivo e único, nome e email.")
-    @ApiResponse(responseCode = "201", description = "Administrador criado.",
-            headers = @Header(name = "Location", description = "URL do novo administrador",
+            description = "Indica código, nome, email e palavra-passe.")
+    @ApiResponse(responseCode = "201",
+            description = "Administrador criado.",
+            headers = @Header(
+                    name = "Location",
+                    description = "URL do novo administrador",
                     schema = @Schema(type = "string")),
-            content = @Content(mediaType = "application/json",
+            content = @Content(
+                    mediaType = "application/json",
                     schema = @Schema(implementation = AdministradorDTO.class)))
-    @ApiResponse(responseCode = "400", description = "Código, nome ou email inválido.",
+    @ApiResponse(responseCode = "400",
+            description = "Código, nome, email ou palavra-passe inválidos.",
             content = @Content(schema = @Schema(type = "object")))
-    @ApiResponse(responseCode = "409", description = "O código de funcionário já existe.",
+    @ApiResponse(responseCode = "409",
+            description = "O código de funcionário já existe.",
             content = @Content(schema = @Schema(type = "object")))
     @PostMapping
-    public ResponseEntity<AdministradorDTO> criar(@RequestBody AdministradorDTO dto) {
+    public ResponseEntity<AdministradorDTO> criar(
+            @RequestBody CriarAdministradorDTO dto) {
         AdministradorDTO criado = service.criarAdministrador(dto);
 
-        URI localizacao = ServletUriComponentsBuilder.fromCurrentRequestUri()
+        URI localizacao = ServletUriComponentsBuilder
+                .fromCurrentRequestUri()
                 .path("/{codigoFuncionario}")
                 .buildAndExpand(criado.codigoFuncionario())
                 .toUri();
@@ -53,12 +63,15 @@ public class AdministradorController {
     }
 
     @Operation(summary = "Consultar administrador por código de funcionário")
-    @ApiResponse(responseCode = "200", description = "Administrador encontrado.",
+    @ApiResponse(responseCode = "200",
+            description = "Administrador encontrado.",
             useReturnTypeSchema = true)
-    @ApiResponse(responseCode = "404", description = "Administrador inexistente.",
+    @ApiResponse(responseCode = "404",
+            description = "Administrador inexistente.",
             content = @Content(schema = @Schema(type = "object")))
     @GetMapping("/{codigoFuncionario}")
-    public AdministradorDTO obter(@PathVariable("codigoFuncionario") long codigoFuncionario) {
+    public AdministradorDTO obter(
+            @PathVariable("codigoFuncionario") long codigoFuncionario) {
         return service.obterAdministrador(codigoFuncionario);
     }
 }
