@@ -1,5 +1,5 @@
 package com.upt.lp.perdidosapi.entity;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -45,9 +45,6 @@ public class Utilizador {
         return email;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
-    }
 
     public void setNome(String nome) {
         this.nome = nome;
@@ -60,5 +57,10 @@ public class Utilizador {
         this.passwordHash = passwordHash;
     }
 
+    @JsonIgnore
+    public String getPasswordHash() {
+
+        return passwordHash;
+    }
     
 }
