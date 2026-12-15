@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.lp.equipa8.cliente.controller.UtilizadoresController"
+      fx:id="painel"
+      stylesheets="@styles.css"
+      styleClass="registos"
+      spacing="20">
+    <VBox spacing="4">
+        <Label text="PERDIDOS E ACHADOS" styleClass="seccao"/>
+        <Label text="Criar conta" styleClass="titulo"/>
+    </VBox>
+    <Label text="Cria uma conta para registar e pesquisar objetos perdidos com a tua identificação."
+           styleClass="descricao"/>
+    <VBox styleClass="form-card" spacing="18">
+        <GridPane hgap="18" vgap="14">
+            <columnConstraints>
+                <ColumnConstraints minWidth="130"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Nome" styleClass="form-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="nomeField" promptText="Ex.: Ana Martins" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Email" styleClass="form-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="emailField" promptText="ana@example.com" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="Palavra-passe" styleClass="form-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <PasswordField fx:id="passwordField" promptText="Pelo menos 8 caracteres" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        </GridPane>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Button fx:id="criarButton" text="Criar conta" onAction="#criarConta" styleClass="principal"/>
+            <Label fx:id="aviso" styleClass="form-feedback" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </VBox>
+</VBox>

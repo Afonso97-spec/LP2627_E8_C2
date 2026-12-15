@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.lp.equipa8.cliente.controller.MainController"
+            styleClass="app-shell"
+            stylesheets="@styles.css">
+    <left>
+        <VBox styleClass="sidebar" spacing="5">
+            <HBox alignment="CENTER_LEFT" spacing="8" styleClass="brand">
+                <StackPane styleClass="brand-pin">
+                    <SVGPath content="M12 22S3 14 3 10a9 9 0 1 1 18 0c0 4-9 12-9 12Z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+                             styleClass="pin-path"/>
+                </StackPane>
+                <Label text="Perdidos"/>
+            </HBox>
+            <Label text="OCORRÊNCIAS" styleClass="nav-section"/>
+            <Button fx:id="botaoRegistos" text="Registos" onAction="#abrirRegistos" styleClass="nav-button"/>
+            <Button fx:id="botaoHistorico" text="Histórico" onAction="#abrirHistorico" styleClass="nav-button"/>
+            <Label text="CONTA" styleClass="nav-section"/>
+            <Button fx:id="botaoUtilizadores" text="Utilizadores" onAction="#abrirUtilizadores" styleClass="nav-button"/>
+            <Button fx:id="botaoMarcas" text="Marcas" onAction="#abrirMarcas" styleClass="nav-button"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Universidade Portucalense&#10;Equipa 8 · Componente 3" styleClass="team-footer" wrapText="true"/>
+        </VBox>
+    </left>
+    <center>
+        <StackPane fx:id="conteudo" styleClass="page-content"/>
+    </center>
+</BorderPane>
