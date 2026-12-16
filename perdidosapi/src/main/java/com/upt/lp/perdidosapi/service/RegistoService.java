@@ -437,6 +437,9 @@ public class RegistoService {
             return dto;
         }
 
+        // Impede o utilizador de criar registos
+        // em nome de outra pessoa.
+
         if (dto.utilizadorId() != null
                 && dto.utilizadorId() != conta.codigo()) {
 
@@ -446,10 +449,20 @@ public class RegistoService {
             );
         }
 
-        if (dto.estado() !=
-                (original == null
-                        ? Estado.PERDIDO
-                        : original.getEstado())) {
+        // Permite criar objetos perdidos e encontrados.
+
+        if (original == null) {
+
+            if (dto.estado() != Estado.PERDIDO
+                    && dto.estado() != Estado.ENCONTRADO) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Escolhe PERDIDO ou ENCONTRADO."
+                );
+            }
+
+        } else if (dto.estado() != original.getEstado()) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
