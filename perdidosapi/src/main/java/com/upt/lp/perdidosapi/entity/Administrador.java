@@ -1,5 +1,5 @@
 package com.upt.lp.perdidosapi.entity;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -18,6 +18,9 @@ public class Administrador {
 
     @Column(nullable = false)
     private String email;
+    
+    @Column(name = "password_hash")
+    private String passwordHash;
 
     // Nullable enquanto existirem administradores antigos sem hash.
     @Column(name = "password_hash")
@@ -49,7 +52,13 @@ public class Administrador {
         return email;
     }
 
+    @JsonIgnore
     public String getPasswordHash() {
         return passwordHash;
     }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
 }

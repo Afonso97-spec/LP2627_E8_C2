@@ -113,12 +113,13 @@ public class RegistoController {
             content = @Content(schema = @Schema(type = "object")))
     @ApiResponse(responseCode = "404", description = "Registo inexistente.",
             content = @Content(schema = @Schema(type = "object")))
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(
-            @PathVariable("id") long id,
-            @RequestParam("codigoFuncionario") long codigoFuncionario) {
+            @PathVariable("id") long id) {
 
-        service.eliminarRegisto(id, codigoFuncionario);
+        service.eliminarRegisto(id);
+
         return ResponseEntity.noContent().build();
     }
 }
