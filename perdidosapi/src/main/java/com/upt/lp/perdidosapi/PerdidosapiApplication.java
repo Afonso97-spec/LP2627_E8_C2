@@ -4,17 +4,21 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import com.upt.lp.perdidosapi.repository.*;
-import com.upt.lp.perdidosapi.service.AdministradorService;
-import com.upt.lp.perdidosapi.entity.Papel;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletRequest;
 
-import org.springframework.context.annotation.Bean;
+import com.upt.lp.perdidosapi.service.AdministradorService;
+
+import org.springframework.context.annotation.*;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import com.upt.lp.perdidosapi.entity.Papel;
+
 import org.springframework.security.web.SecurityFilterChain;
 
 import static org.springframework.http.HttpMethod.*;
@@ -24,13 +28,12 @@ public class PerdidosapiApplication {
 
     public static void main(String[] args) {
 
-        SpringApplication.run(PerdidosapiApplication.class, args);
+        SpringApplication.run(
+                PerdidosapiApplication.class,
+                args
+        );
     }
 
-    /**
-     * Configura a proteção das palavras-passe.
-     * @return codificador de palavras-passe
-     */
     @Bean
     public PasswordEncoder passwordEncoder() {
 
@@ -38,10 +41,7 @@ public class PerdidosapiApplication {
     }
 
     /**
-     * Procura a conta correspondente aos dados de login.
-     * @param users repositório de utilizadores
-     * @param admins repositório de administradores
-     * @return serviço de autenticação das contas
+     * Autenticação de utilizadores e administradores.
      */
     @Bean
     UserDetailsService contas(
@@ -52,11 +52,13 @@ public class PerdidosapiApplication {
 
             String nome = login.strip();
 
-            // Login do administrador pelo código de funcionário
             if (nome.matches("[0-9]{1,18}")) {
 
-                var admin = admins.findById(Long.parseLong(nome))
-                        .orElseThrow(PerdidosapiApplication::invalido);
+                var admin = admins
+                        .findById(Long.parseLong(nome))
+                        .orElseThrow(
+                                PerdidosapiApplication::invalido
+                        );
 
                 return conta(
                         admin.getCodigoFuncionario(),
@@ -65,8 +67,8 @@ public class PerdidosapiApplication {
                 );
             }
 
-            // Procura pelo email
-            var utilizador = users.findByEmailIgnoreCase(nome);
+            var utilizador =
+                    users.findByEmailIgnoreCase(nome);
 
             var administradores =
                     admins.findTop2ByEmailIgnoreCase(nome);
@@ -97,10 +99,6 @@ public class PerdidosapiApplication {
         };
     }
 
-    /**
-     * Cria uma exceção para credenciais inválidas.
-     * @return mensagem de erro de autenticação
-     */
     private static UsernameNotFoundException invalido() {
 
         return new UsernameNotFoundException(
@@ -108,13 +106,6 @@ public class PerdidosapiApplication {
         );
     }
 
-    /**
-     * Cria a conta utilizada pelo Spring Security.
-     * @param codigo identificador da conta
-     * @param hash palavra-passe protegida
-     * @param papel perfil da conta
-     * @return dados da conta autenticada
-     */
     private static UserDetails conta(
             Long codigo,
             String hash,
@@ -131,11 +122,6 @@ public class PerdidosapiApplication {
                 .build();
     }
 
-    /**
-     * Verifica se o pedido vem de um cliente local.
-     * @param pedido pedido HTTP recebido
-     * @return true se cumprir as condições locais
-     */
     private static boolean clienteLocal(
             HttpServletRequest pedido) {
 
@@ -153,15 +139,10 @@ public class PerdidosapiApplication {
                         .equalsIgnoreCase("application/json");
 
         return json || "postman".equals(
-                pedido.getHeader("X-Cliente-Local"));
+                pedido.getHeader("X-Cliente-Local")
+        );
     }
 
-    /**
-     * Configura as permissões de acesso à API.
-     * @param http configuração de segurança
-     * @return cadeia de filtros de segurança
-     * @throws Exception caso a configuração falhe
-     */
     @Bean
     SecurityFilterChain regras(HttpSecurity http)
             throws Exception {
@@ -175,102 +156,111 @@ public class PerdidosapiApplication {
 
         return http
 
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers(
-                                PerdidosapiApplication::clienteLocal))
+                .csrf(csrf ->
+                        csrf.ignoringRequestMatchers(
+                                PerdidosapiApplication::clienteLocal
+                        )
+                )
 
                 .authorizeHttpRequests(a -> a
 
                         .dispatcherTypeMatchers(
-                                DispatcherType.ERROR)
-                        .permitAll()
+                                DispatcherType.ERROR
+                        ).permitAll()
 
-                        // Swagger
-                        .requestMatchers(GET,
+                        .requestMatchers(
+                                GET,
                                 "/api/csrf",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
-                                "/v3/api-docs/**")
-                        .permitAll()
+                                "/v3/api-docs/**"
+                        ).permitAll()
 
-                        // Criar utilizadores
-                        .requestMatchers(POST,
-                                "/api/utilizadores")
-                        .permitAll()
+                        .requestMatchers(
+                                POST,
+                                "/api/utilizadores"
+                        ).permitAll()
 
-                        // A criação é validada pelo service
-                        .requestMatchers(POST,
-                                "/api/administradores")
-                        .permitAll()
+                        .requestMatchers(
+                                POST,
+                                "/api/administradores"
+                        ).permitAll()
 
-                        // Consultar a sessão
-                        .requestMatchers(GET,
-                                "/api/sessao")
-                        .authenticated()
+                        .requestMatchers(
+                                GET,
+                                "/api/sessao"
+                        ).authenticated()
 
-                        // Consultar categorias, subcategorias e marcas
-                        .requestMatchers(GET, catalogo)
-                        .authenticated()
+                        .requestMatchers(
+                                GET,
+                                catalogo
+                        ).authenticated()
 
-                        // Alterar categorias, subcategorias e marcas
                         .requestMatchers(catalogo)
                         .hasRole(Papel.ADMINISTRADOR.name())
 
-                        // Funcionalidades exclusivas do administrador
                         .requestMatchers(
                                 "/api/administradores/**",
                                 "/api/utilizadores/**",
-                                "/api/registos/historico")
+                                "/api/registos/historico"
+                        )
                         .hasRole(Papel.ADMINISTRADOR.name())
 
-                        // Eliminar registos
-                        .requestMatchers(DELETE,
-                                "/api/registos/**")
+                        .requestMatchers(
+                                DELETE,
+                                "/api/registos/**"
+                        )
                         .hasRole(Papel.ADMINISTRADOR.name())
 
-                        // Alterar registos
-                        .requestMatchers(PUT,
-                                "/api/registos/*")
+                        // Editar e recuperar registos
+
+                        .requestMatchers(
+                                PUT,
+                                "/api/registos/*",
+                                "/api/registos/*/recuperado"
+                        )
                         .hasRole(Papel.UTILIZADOR.name())
 
-                        // Consultar registos
-                        .requestMatchers(GET,
+                        .requestMatchers(
+                                GET,
                                 "/api/registos",
-                                "/api/registos/*")
-                        .authenticated()
+                                "/api/registos/*"
+                        ).authenticated()
 
-                        // Criar registos
-                        .requestMatchers(POST,
-                                "/api/registos")
-                        .authenticated()
+                        .requestMatchers(
+                                POST,
+                                "/api/registos"
+                        ).authenticated()
 
                         .anyRequest().denyAll()
                 )
 
                 .requestCache(c -> c.disable())
 
-                .exceptionHandling(e -> e
-                        .authenticationEntryPoint(
+                .exceptionHandling(e ->
+                        e.authenticationEntryPoint(
                                 (req, res, ex) ->
-                                        res.setStatus(401)))
+                                        res.setStatus(401)
+                        )
+                )
 
-                // Login
                 .formLogin(f -> f
 
                         .loginProcessingUrl("/api/login")
 
                         .successHandler(
                                 (req, res, auth) ->
-                                        res.setStatus(204))
+                                        res.setStatus(204)
+                        )
 
                         .failureHandler(
                                 (req, res, ex) ->
-                                        res.setStatus(401))
+                                        res.setStatus(401)
+                        )
 
                         .permitAll()
                 )
 
-                // Logout
                 .logout(l -> l
 
                         .logoutUrl("/api/logout")
@@ -281,7 +271,8 @@ public class PerdidosapiApplication {
 
                         .logoutSuccessHandler(
                                 (req, res, auth) ->
-                                        res.setStatus(204))
+                                        res.setStatus(204)
+                        )
                 )
 
                 .build();

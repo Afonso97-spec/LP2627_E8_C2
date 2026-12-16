@@ -32,11 +32,21 @@ import com.upt.lp.perdidosapi.repository.UtilizadorRepository;
 public class RegistoService {
 
     private final RegistoRepository repository;
-    private final AdministradorRepository administradorRepository;
-    private final UtilizadorRepository utilizadorRepository;
-    private final CategoriaRepository categoriaRepository;
-    private final SubcategoriaRepository subcategoriaRepository;
-    private final MarcaRepository marcaRepository;
+
+    private final AdministradorRepository
+            administradorRepository;
+
+    private final UtilizadorRepository
+            utilizadorRepository;
+
+    private final CategoriaRepository
+            categoriaRepository;
+
+    private final SubcategoriaRepository
+            subcategoriaRepository;
+
+    private final MarcaRepository
+            marcaRepository;
 
     public RegistoService(
             RegistoRepository repository,
@@ -47,16 +57,25 @@ public class RegistoService {
             MarcaRepository marcaRepository) {
 
         this.repository = repository;
-        this.administradorRepository = administradorRepository;
-        this.utilizadorRepository = utilizadorRepository;
-        this.categoriaRepository = categoriaRepository;
-        this.subcategoriaRepository = subcategoriaRepository;
-        this.marcaRepository = marcaRepository;
+
+        this.administradorRepository =
+                administradorRepository;
+
+        this.utilizadorRepository =
+                utilizadorRepository;
+
+        this.categoriaRepository =
+                categoriaRepository;
+
+        this.subcategoriaRepository =
+                subcategoriaRepository;
+
+        this.marcaRepository =
+                marcaRepository;
     }
 
     /**
-     * Lista os registos de acordo com o perfil autenticado.
-     * @return lista dos registos em formato DTO
+     * Lista os registos de acordo com o perfil.
      */
     public List<RegistoDTO> listar() {
 
@@ -66,12 +85,10 @@ public class RegistoService {
 
         if (conta.administrador()) {
 
-            // Administrador vê todos os registos
             lista = repository.findAll();
 
         } else {
 
-            // Utilizador vê apenas os seus registos
             lista = repository.findByUtilizador_Codigo(
                     conta.codigo()
             );
@@ -83,22 +100,29 @@ public class RegistoService {
     }
 
     /**
-     * Consulta um registo pelo seu identificador.
-     * @param id identificador do registo
-     * @return registo encontrado
+     * Consulta um registo pelo ID.
      */
     public RegistoDTO obterRegisto(long id) {
 
-        return RegistoMapper.toDTO(procurarRegisto(id));
+        return RegistoMapper.toDTO(
+                procurarRegisto(id)
+        );
     }
 
     /**
-     * US01 / US05 - Regista um objeto perdido ou encontrado.
-     * @param dto dados da ocorrência
-     * @return registo criado
+     * Cria um novo registo.
      */
     @Transactional
     public RegistoDTO criarRegisto(RegistoDTO dto) {
+
+        if (dto.estado() == Estado.RECUPERADO) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Só um registo perdido existente "
+                    + "pode ser marcado como recuperado."
+            );
+        }
 
         dto = aplicarPerfil(dto, null);
 
@@ -114,17 +138,69 @@ public class RegistoService {
     }
 
     /**
-     * Edita um registo pertencente ao utilizador autenticado.
-     * @param id identificador do registo
-     * @param dto novos dados da ocorrência
-     * @return registo atualizado
+     * Garante que o registo pertence
+     * ao utilizador autenticado.
+     */
+    private Registo doProprietario(long id) {
+
+        var conta = AutenticacaoService.atual();
+
+        if (conta.administrador()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Apenas o proprietário pode "
+                    + "alterar este registo."
+            );
+        }
+
+        return repository.procurarParaAlterar(
+                id,
+                conta.codigo()
+        )
+        .orElseThrow(() ->
+                inexistente("Registo", id)
+        );
+    }
+
+    /**
+     * Marca um objeto perdido como recuperado.
+     */
+    @Transactional
+    public RegistoDTO recuperar(long id) {
+
+        Registo registo = doProprietario(id);
+
+        if (registo.getEstado() == Estado.RECUPERADO) {
+
+            return RegistoMapper.toDTO(registo);
+        }
+
+        if (registo.getEstado() != Estado.PERDIDO) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Só pode confirmar a recuperação "
+                    + "de um objeto perdido."
+            );
+        }
+
+        registo.setEstado(Estado.RECUPERADO);
+
+        return RegistoMapper.toDTO(
+                repository.save(registo)
+        );
+    }
+
+    /**
+     * Atualiza os dados de um registo.
      */
     @Transactional
     public RegistoDTO atualizarDTO(
             long id,
             RegistoDTO dto) {
 
-        Registo registo = procurarRegisto(id);
+        Registo registo = doProprietario(id);
 
         dto = aplicarPerfil(dto, registo);
 
@@ -136,7 +212,8 @@ public class RegistoService {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Só pode alterar registos realizados por si."
+                    "Só pode alterar registos "
+                    + "realizados por si."
             );
         }
 
@@ -150,22 +227,22 @@ public class RegistoService {
     }
 
     /**
-     * US03 - Consulta o histórico de registos.
-     * @return histórico ordenado por data e hora
+     * Consulta o histórico global de registos.
      */
     public HistoricoRegistosDTO consultarHistorico() {
 
-        List<RegistoDTO> registos = repository
-                .findAllByOrderByDataDescHoraDesc()
-                .stream()
-                .map(RegistoMapper::toDTO)
-                .toList();
+        List<RegistoDTO> registos =
+                repository.findAllByOrderByDataDescHoraDesc()
+                        .stream()
+                        .map(RegistoMapper::toDTO)
+                        .toList();
 
         String mensagem = "";
 
         if (registos.isEmpty()) {
 
-            mensagem = "Não existem ocorrências registadas.";
+            mensagem =
+                    "Não existem ocorrências registadas.";
         }
 
         return new HistoricoRegistosDTO(
@@ -175,8 +252,8 @@ public class RegistoService {
     }
 
     /**
-     * Elimina um registo através de uma conta de administrador.
-     * @param id identificador do registo
+     * Elimina um registo.
+     * Operação exclusiva do administrador.
      */
     @Transactional
     public void eliminarRegisto(long id) {
@@ -184,13 +261,14 @@ public class RegistoService {
         var conta = AutenticacaoService.atual();
 
         if (!conta.administrador()
-
-                || !administradorRepository
-                        .existsById(conta.codigo())) {
+                || !administradorRepository.existsById(
+                        conta.codigo()
+                )) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
-                    "Apenas administradores podem eliminar registos."
+                    "Apenas administradores podem "
+                    + "eliminar registos."
             );
         }
 
@@ -200,25 +278,20 @@ public class RegistoService {
     }
 
     /**
-     * Procura um registo e verifica as permissões de acesso.
-     * @param id identificador do registo
-     * @return entidade encontrada
+     * Procura um registo na base de dados.
      */
     private Registo procurarRegisto(long id) {
 
-        Registo registo = repository
-                .findById(id)
-                .orElse(null);
+        Registo registo =
+                repository.findById(id).orElse(null);
 
         var conta = AutenticacaoService.atual();
 
         if (registo == null
-
                 || (!conta.administrador()
 
-                && !Objects.equals(
-                        registo.getUtilizador().getCodigo(),
-                        conta.codigo()))) {
+                && registo.getUtilizador()
+                        .getCodigo() != conta.codigo())) {
 
             throw inexistente("Registo", id);
         }
@@ -227,27 +300,18 @@ public class RegistoService {
     }
 
     /**
-     * Verifica os campos obrigatórios do registo.
-     * @param dto dados do registo
+     * Verifica os campos obrigatórios.
      */
     private void validarRegisto(RegistoDTO dto) {
 
         if (dto.utilizadorId() == null
-
                 || dto.categoriaId() == null
-
                 || dto.subcategoriaId() == null
-
                 || dto.titulo() == null
-
                 || dto.titulo().isBlank()
-
                 || dto.descricao() == null
-
                 || dto.descricao().isBlank()
-
                 || dto.data() == null
-
                 || dto.estado() == null) {
 
             throw new ResponseStatusException(
@@ -260,17 +324,16 @@ public class RegistoService {
     }
 
     /**
-     * Associa as entidades necessárias ao registo.
-     * @param registo entidade que recebe as associações
-     * @param dto dados do registo
+     * Associa as entidades ao registo.
      */
     private void associarEntidades(
             Registo registo,
             RegistoDTO dto) {
 
-        Utilizador utilizador = utilizadorRepository
-                .findById(dto.utilizadorId())
-                .orElse(null);
+        Utilizador utilizador =
+                utilizadorRepository
+                        .findById(dto.utilizadorId())
+                        .orElse(null);
 
         if (utilizador == null) {
 
@@ -280,9 +343,10 @@ public class RegistoService {
             );
         }
 
-        Categoria categoria = categoriaRepository
-                .findById(dto.categoriaId())
-                .orElse(null);
+        Categoria categoria =
+                categoriaRepository
+                        .findById(dto.categoriaId())
+                        .orElse(null);
 
         if (categoria == null) {
 
@@ -296,9 +360,10 @@ public class RegistoService {
 
         if (dto.subcategoriaId() != null) {
 
-            subcategoria = subcategoriaRepository
-                    .findById(dto.subcategoriaId())
-                    .orElse(null);
+            subcategoria =
+                    subcategoriaRepository
+                            .findById(dto.subcategoriaId())
+                            .orElse(null);
 
             if (subcategoria == null) {
 
@@ -347,10 +412,7 @@ public class RegistoService {
     }
 
     /**
-     * Cria uma exceção para uma entidade inexistente.
-     * @param entidade nome da entidade
-     * @param id identificador da entidade
-     * @return exceção HTTP 404
+     * Cria uma exceção para entidades inexistentes.
      */
     private ResponseStatusException inexistente(
             String entidade,
@@ -364,9 +426,6 @@ public class RegistoService {
 
     /**
      * Aplica as permissões do perfil autenticado.
-     * @param dto dados recebidos
-     * @param original registo original em caso de edição
-     * @return dados do registo de acordo com o perfil
      */
     private RegistoDTO aplicarPerfil(
             RegistoDTO dto,
@@ -375,15 +434,11 @@ public class RegistoService {
         var conta = AutenticacaoService.atual();
 
         if (conta.administrador()) {
-
             return dto;
         }
 
         if (dto.utilizadorId() != null
-
-                && !Objects.equals(
-                        dto.utilizadorId(),
-                        conta.codigo())) {
+                && dto.utilizadorId() != conta.codigo()) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -391,9 +446,10 @@ public class RegistoService {
             );
         }
 
-        if (dto.estado() != (original == null
-                ? Estado.PERDIDO
-                : original.getEstado())) {
+        if (dto.estado() !=
+                (original == null
+                        ? Estado.PERDIDO
+                        : original.getEstado())) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -402,7 +458,6 @@ public class RegistoService {
         }
 
         return new RegistoDTO(
-
                 null,
                 conta.codigo(),
                 dto.titulo(),
