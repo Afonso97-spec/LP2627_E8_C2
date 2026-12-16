@@ -22,13 +22,22 @@ public class Administrador {
     @Column(name = "password_hash")
     private String passwordHash;
 
+    // Nullable enquanto existirem administradores antigos sem hash.
+    @Column(name = "password_hash")
+    private String passwordHash;
+
     protected Administrador() {
     }
 
-    public Administrador(Long codigoFuncionario, String nome, String email) {
+    public Administrador(
+            Long codigoFuncionario,
+            String nome,
+            String email,
+            String passwordHash) {
         this.codigoFuncionario = codigoFuncionario;
         this.nome = nome;
         this.email = email;
+        this.passwordHash = passwordHash;
     }
 
     public Long getCodigoFuncionario() {
@@ -42,15 +51,14 @@ public class Administrador {
     public String getEmail() {
         return email;
     }
-    
+
     @JsonIgnore
     public String getPasswordHash() {
-
         return passwordHash;
     }
 
     public void setPasswordHash(String passwordHash) {
-
         this.passwordHash = passwordHash;
     }
+
 }

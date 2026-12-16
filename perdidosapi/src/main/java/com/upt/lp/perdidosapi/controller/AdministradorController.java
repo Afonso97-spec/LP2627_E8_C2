@@ -55,48 +55,28 @@ public class AdministradorController {
             summary = "Criar administrador",
             description = "Primeira conta local. As restantes exigem uma sessão de administrador."
     )
-
-    @ApiResponse(
-            responseCode = "201",
+    @ApiResponse(responseCode = "201",
             description = "Administrador criado.",
             headers = @Header(
                     name = "Location",
                     description = "URL do novo administrador",
-                    schema = @Schema(type = "string")
-            ),
+                    schema = @Schema(type = "string")),
             content = @Content(
                     mediaType = "application/json",
-                    schema = @Schema(
-                            implementation = AdministradorDTO.class)
-            )
-    )
-
-    @ApiResponse(
-            responseCode = "400",
+                    schema = @Schema(implementation = AdministradorDTO.class)))
+    @ApiResponse(responseCode = "400",
             description = "Dados inválidos.",
-            content = @Content(
-                    schema = @Schema(type = "object"))
-    )
-
-    @ApiResponse(
-            responseCode = "403",
-            description = "Acesso sem permissão."
-    )
-
-    @ApiResponse(
-            responseCode = "409",
+            content = @Content(schema = @Schema(type = "object")))
+    @ApiResponse(responseCode = "403",
+            description = "Acesso sem permissão.")
+    @ApiResponse(responseCode = "409",
             description = "Código ou email já registado.",
-            content = @Content(
-                    schema = @Schema(type = "object"))
-    )
-
+            content = @Content(schema = @Schema(type = "object")))
     @PostMapping
     public ResponseEntity<AdministradorDTO> criar(
             @RequestBody CriarAdministradorDTO dto,
             HttpServletRequest pedido) {
-
-        AdministradorDTO criado =
-                service.criarAdministrador(dto, pedido);
+        AdministradorDTO criado = service.criarAdministrador(dto, pedido);
 
         URI localizacao = ServletUriComponentsBuilder
                 .fromCurrentRequestUri()
@@ -114,27 +94,16 @@ public class AdministradorController {
      * @param codigoFuncionario código do funcionário
      * @return administrador encontrado
      */
-    @Operation(
-            summary = "Consultar administrador por código de funcionário"
-    )
-
-    @ApiResponse(
-            responseCode = "200",
+    @Operation(summary = "Consultar administrador por código de funcionário")
+    @ApiResponse(responseCode = "200",
             description = "Administrador encontrado.",
-            useReturnTypeSchema = true
-    )
-
-    @ApiResponse(
-            responseCode = "404",
+            useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "404",
             description = "Administrador inexistente.",
-            content = @Content(
-                    schema = @Schema(type = "object"))
-    )
-
+            content = @Content(schema = @Schema(type = "object")))
     @GetMapping("/{codigoFuncionario}")
     public AdministradorDTO obter(
-            @PathVariable("codigoFuncionario")
-            long codigoFuncionario) {
+            @PathVariable("codigoFuncionario") long codigoFuncionario) {
 
         return service.obterAdministrador(codigoFuncionario);
     }
