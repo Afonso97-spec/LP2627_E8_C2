@@ -22,10 +22,6 @@ public class Administrador {
     @Column(name = "password_hash")
     private String passwordHash;
 
-    // Nullable enquanto existirem administradores antigos sem hash.
-    @Column(name = "password_hash")
-    private String passwordHash;
-
     protected Administrador() {
     }
 
