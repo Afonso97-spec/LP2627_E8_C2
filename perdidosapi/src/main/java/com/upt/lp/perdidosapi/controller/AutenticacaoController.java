@@ -17,37 +17,35 @@ public class AutenticacaoController {
 
     private final UtilizadorService utilizadores;
 
-    public AutenticacaoController(
-            UtilizadorService utilizadores) {
+    public AutenticacaoController( UtilizadorService utilizadores) {
 
         this.utilizadores = utilizadores;
+        
     }
 
     /**
      * Obtém o token CSRF.
      */
+    
     @GetMapping("/csrf")
     public Map<String, String> csrf(CsrfToken csrf) {
 
-        return Map.of(
-                "token",
-                csrf.getToken()
-        );
+        return Map.of("token",csrf.getToken());
+        
     }
 
     /**
      * Dados da sessão autenticada.
      */
-    public record PerfilSessao(
-            long codigo,
-            boolean administrador,
-            String nome,
-            String email
-    ) {}
+    
+    public record PerfilSessao(long codigo,boolean administrador,String nome,String email) {
+    	
+    }
 
     /**
      * Consulta os dados da conta autenticada.
      */
+    
     @GetMapping("/sessao")
     public PerfilSessao sessao() {
 
@@ -57,26 +55,15 @@ public class AutenticacaoController {
 
         if (conta.administrador()) {
 
-            return new PerfilSessao(
-                    conta.codigo(),
-                    true,
-                    null,
-                    null
-            );
+            return new PerfilSessao(conta.codigo(),true,null,null);
+            
         }
 
         // Obtém os dados do próprio utilizador
 
-        var pessoa = utilizadores.obterUtilizador(
-                conta.codigo()
-        );
+        var pessoa = utilizadores.obterUtilizador(conta.codigo());
 
-        return new PerfilSessao(
-                conta.codigo(),
-                false,
-                pessoa.nome(),
-                pessoa.email()
-        );
+        return new PerfilSessao(conta.codigo(),false,pessoa.nome(),pessoa.email());
+        
     }
 }
-//

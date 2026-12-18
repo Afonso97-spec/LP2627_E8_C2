@@ -1,21 +1,49 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "OpenAPI definition",
-    "version": "v0"
+    "title": "Perdidos e Achados — Equipa 8",
+    "version": "0.0.1-SNAPSHOT",
+    "description": "API REST da 2.ª componente de Laboratório de Programação da Universidade Portucalense. A sessão usa o cookie JSESSIONID. Para operações que alteram dados, obtém o token em GET /api/csrf e envia-o em X-CSRF-TOKEN. Renova o token após o login."
   },
   "servers": [
     {
       "url": "http://localhost:8080",
-      "description": "Generated server url"
+      "description": "Servidor local"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Categorias",
+      "description": "Gestão das categorias dos objetos."
+    },
+    {
+      "name": "Administradores",
+      "description": "Criação inicial e gestão de administradores."
+    },
+    {
+      "name": "Marcas",
+      "description": "Gestão das marcas dos objetos."
+    },
+    {
+      "name": "Utilizadores",
+      "description": "Criação e consulta de utilizadores."
+    },
+    {
+      "name": "Subcategorias",
+      "description": "Gestão das subcategorias de cada categoria."
+    },
+    {
+      "name": "Registos",
+      "description": "Objetos perdidos e encontrados."
     }
   ],
   "paths": {
     "/api/subcategorias/{idSubcategoria}/categoria/{idCategoria}": {
       "put": {
         "tags": [
-          "sub-categoria-controller"
+          "Subcategorias"
         ],
+        "summary": "Editar subcategoria",
         "operationId": "editar",
         "parameters": [
           {
@@ -49,7 +77,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Subcategoria atualizada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -57,13 +85,50 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "O nome é obrigatório.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria ou subcategoria não encontrada nessa associação.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O nome pertence a outra subcategoria.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "sub-categoria-controller"
+          "Subcategorias"
         ],
+        "summary": "Eliminar subcategoria",
         "operationId": "eliminar",
         "parameters": [
           {
@@ -87,16 +152,43 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Subcategoria eliminada."
+          },
+          "404": {
+            "description": "Categoria ou subcategoria não encontrada nessa associação.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A subcategoria tem registos associados.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/registos/{id}": {
       "get": {
         "tags": [
-          "registo-controller"
+          "Registos"
         ],
+        "summary": "Consultar registo por ID",
         "operationId": "obter",
         "parameters": [
           {
@@ -111,21 +203,38 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Registo encontrado.",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegistoDTO"
                 }
               }
             }
+          },
+          "404": {
+            "description": "Registo inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "put": {
         "tags": [
-          "registo-controller"
+          "Registos"
         ],
+        "summary": "Atualizar registo",
+        "description": "Envia os campos obrigatórios e mantém o utilizador que criou o registo.",
         "operationId": "atualizar",
         "parameters": [
           {
@@ -150,7 +259,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Registo atualizado.",
             "content": {
               "*/*": {
                 "schema": {
@@ -158,13 +267,51 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Dados inválidos ou subcategoria incompatível.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "O utilizador indicado não é o autor do registo.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registo ou entidade associada inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "registo-controller"
+          "Registos"
         ],
+        "summary": "Eliminar registo",
+        "description": "O parâmetro codigoFuncionario deve identificar um administrador existente.",
         "operationId": "eliminar_1",
         "parameters": [
           {
@@ -175,10 +322,62 @@
               "type": "integer",
               "format": "int64"
             }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Registo eliminado."
           },
+          "400": {
+            "description": "Falta o código de funcionário ou o formato é inválido.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Código de funcionário não registado.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registo inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
           {
-            "name": "codigoFuncionario",
-            "in": "query",
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
+      }
+    },
+    "/api/registos/{id}/recuperado": {
+      "put": {
+        "tags": [
+          "Registos"
+        ],
+        "summary": "Confirmar a recuperação ou devolução de um objeto num registo próprio",
+        "operationId": "recuperar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
@@ -188,16 +387,30 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistoDTO"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/marcas/{id}": {
       "get": {
         "tags": [
-          "marca-controller"
+          "Marcas"
         ],
+        "summary": "Consultar marca por ID",
         "operationId": "obter_1",
         "parameters": [
           {
@@ -212,7 +425,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Marca encontrada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -220,13 +433,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Marca inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "put": {
         "tags": [
-          "marca-controller"
+          "Marcas"
         ],
+        "summary": "Editar marca",
+        "description": "Envia o novo nome da marca, apenas com letras.",
         "operationId": "atualizar_1",
         "parameters": [
           {
@@ -251,7 +481,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Marca atualizada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -259,13 +489,50 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Nome inválido.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Marca inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O nome pertence a outra marca.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "marca-controller"
+          "Marcas"
         ],
+        "summary": "Eliminar marca",
         "operationId": "eliminar_2",
         "parameters": [
           {
@@ -279,17 +546,44 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "Marca eliminada."
+          },
+          "404": {
+            "description": "Marca inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Existem registos associados à marca.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/categorias/{id}": {
       "get": {
         "tags": [
-          "categoria-controller"
+          "Categorias"
         ],
+        "summary": "Consultar categoria por ID",
         "operationId": "procurarCategoria",
         "parameters": [
           {
@@ -304,7 +598,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Categoria encontrada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -312,13 +606,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "put": {
         "tags": [
-          "categoria-controller"
+          "Categorias"
         ],
+        "summary": "Editar categoria",
+        "description": "Atualiza o nome da categoria.",
         "operationId": "editarCategoria",
         "parameters": [
           {
@@ -343,7 +654,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Categoria atualizada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -351,13 +662,50 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "O nome é obrigatório.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O nome pertence a outra categoria.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       },
       "delete": {
         "tags": [
-          "categoria-controller"
+          "Categorias"
         ],
+        "summary": "Eliminar categoria",
         "operationId": "eliminarCategoria",
         "parameters": [
           {
@@ -372,22 +720,49 @@
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Categoria eliminada."
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Existem subcategorias ou registos associados.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/utilizadores": {
       "get": {
         "tags": [
-          "utilizador-controller"
+          "Utilizadores"
         ],
+        "summary": "Listar utilizadores",
         "operationId": "listar",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Lista de utilizadores.",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -397,12 +772,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "utilizador-controller"
+          "Utilizadores"
         ],
+        "summary": "Criar utilizador",
+        "description": "Indica nome, email e password. O email deve ser único.",
         "operationId": "registar",
         "requestBody": {
           "content": {
@@ -415,24 +797,59 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Utilizador criado.",
+            "headers": {
+              "Location": {
+                "description": "URL do novo utilizador",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UtilizadorDTO"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Campos obrigatórios em falta ou email inválido.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O email já está registado.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/subcategorias/categoria/{idCategoria}": {
       "get": {
         "tags": [
-          "sub-categoria-controller"
+          "Subcategorias"
         ],
+        "summary": "Listar subcategorias por categoria",
         "operationId": "consultarPorCategoria",
         "parameters": [
           {
@@ -447,7 +864,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Subcategorias da categoria indicada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -458,13 +875,30 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "sub-categoria-controller"
+          "Subcategorias"
         ],
+        "summary": "Criar subcategoria numa categoria",
+        "description": "A categoria indicada no URL tem de existir. Envia o nome no corpo.",
         "operationId": "registar_1",
         "parameters": [
           {
@@ -488,30 +922,76 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Subcategoria criada.",
+            "headers": {
+              "Location": {
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SubCategoriaDTO"
                 }
               }
             }
+          },
+          "400": {
+            "description": "O nome é obrigatório.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Já existe uma subcategoria com esse nome.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/registos": {
       "get": {
         "tags": [
-          "registo-controller"
+          "Registos"
         ],
+        "summary": "Listar registos",
+        "description": "Devolve todos os registos. Quando não há registos, devolve uma lista vazia.",
         "operationId": "listar_1",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Lista de registos.",
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
@@ -521,12 +1001,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "registo-controller"
+          "Registos"
         ],
+        "summary": "Criar registo",
+        "description": "O utilizador, a categoria e a subcategoria devem existir. A subcategoria deve pertencer à categoria indicada. A marca é opcional. Se for indicada, também deve existir.",
         "operationId": "criar",
         "requestBody": {
           "content": {
@@ -539,28 +1026,64 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Registo criado.",
+            "headers": {
+              "Location": {
+                "description": "URL do novo registo",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegistoDTO"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Dados obrigatórios em falta ou subcategoria incompatível com a categoria.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "O utilizador, a categoria, a subcategoria ou a marca indicada não existe.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/marcas": {
       "get": {
         "tags": [
-          "marca-controller"
+          "Marcas"
         ],
+        "summary": "Listar marcas",
         "operationId": "listar_2",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Lista das marcas.",
             "content": {
               "*/*": {
                 "schema": {
@@ -572,12 +1095,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "marca-controller"
+          "Marcas"
         ],
+        "summary": "Criar marca",
+        "description": "O nome deve ser único e conter apenas letras.",
         "operationId": "criar_1",
         "requestBody": {
           "content": {
@@ -590,28 +1120,63 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Marca criada.",
+            "headers": {
+              "Location": {
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MarcaDTO"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Nome inválido.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O nome já existe.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/categorias": {
       "get": {
         "tags": [
-          "categoria-controller"
+          "Categorias"
         ],
+        "summary": "Listar categorias",
         "operationId": "consultarCategorias",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Lista das categorias.",
             "content": {
               "*/*": {
                 "schema": {
@@ -623,12 +1188,19 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       },
       "post": {
         "tags": [
-          "categoria-controller"
+          "Categorias"
         ],
+        "summary": "Criar categoria",
+        "description": "Indica um nome único.",
         "operationId": "registarCategoria",
         "requestBody": {
           "content": {
@@ -641,38 +1213,103 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Categoria criada.",
+            "headers": {
+              "Location": {
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
-              "*/*": {
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CategoriaDTO"
                 }
               }
             }
+          },
+          "400": {
+            "description": "O nome é obrigatório.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "O nome já existe.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/administradores": {
       "post": {
         "tags": [
-          "administrador-controller"
+          "Administradores"
         ],
+        "summary": "Criar administrador",
+        "description": "A criação inicial sem sessão exige um pedido local. Para criar outros administradores, inicia sessão como administrador.",
         "operationId": "criar_2",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AdministradorDTO"
+                "$ref": "#/components/schemas/CriarAdministradorDTO"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Administrador criado.",
+            "headers": {
+              "Location": {
+                "description": "URL do novo administrador",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdministradorDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Acesso sem permissão.",
             "content": {
               "*/*": {
                 "schema": {
@@ -680,15 +1317,35 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Código ou email já registado.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          },
+          {
+            "tokenCSRF": []
+          }
+        ]
       }
     },
     "/api/utilizadores/{codigo}": {
       "get": {
         "tags": [
-          "utilizador-controller"
+          "Utilizadores"
         ],
+        "summary": "Consultar utilizador por código",
         "operationId": "obter_2",
         "parameters": [
           {
@@ -703,7 +1360,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Utilizador encontrado.",
             "content": {
               "*/*": {
                 "schema": {
@@ -711,108 +1368,31 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/subcategorias/{id}": {
-      "get": {
-        "tags": [
-          "sub-categoria-controller"
-        ],
-        "operationId": "procurar",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
+          },
+          "404": {
+            "description": "Utilizador inexistente.",
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubCategoriaDTO"
+                  "type": "object"
                 }
               }
             }
           }
-        }
-      }
-    },
-    "/api/subcategorias/buscar": {
-      "get": {
-        "tags": [
-          "sub-categoria-controller"
-        ],
-        "operationId": "procurarSubCategoriaPorNome",
-        "parameters": [
+        },
+        "security": [
           {
-            "name": "nome",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
+            "sessaoHTTP": []
           }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/SubCategoriaDTO"
-                }
-              }
-            }
-          }
-        }
+        ]
       }
     },
-    "/api/registos/historico": {
+    "/api/subcategorias": {
       "get": {
         "tags": [
-          "registo-controller"
+          "consulta-registos-controller"
         ],
-        "operationId": "consultarHistorico",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/HistoricoRegistosDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/categorias/{id}/subcategorias": {
-      "get": {
-        "tags": [
-          "categoria-controller"
-        ],
-        "operationId": "consultarSubCategorias",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
+        "operationId": "subcategorias",
         "responses": {
           "200": {
             "description": "OK",
@@ -827,14 +1407,279 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/subcategorias/{id}": {
+      "get": {
+        "tags": [
+          "Subcategorias"
+        ],
+        "summary": "Consultar subcategoria por ID",
+        "operationId": "procurar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Subcategoria encontrada.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubCategoriaDTO"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Subcategoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/subcategorias/buscar": {
+      "get": {
+        "tags": [
+          "Subcategorias"
+        ],
+        "summary": "Procurar subcategoria por nome",
+        "operationId": "procurarSubCategoriaPorNome",
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Subcategoria encontrada.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubCategoriaDTO"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "O nome é obrigatório.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Subcategoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/sessao": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "operationId": "sessao",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilSessao"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consultar a conta autenticada",
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/registos/historico": {
+      "get": {
+        "tags": [
+          "Registos"
+        ],
+        "summary": "Consultar histórico de registos",
+        "description": "Ordena por data e hora decrescentes. Se não houver registos, devolve uma mensagem e uma lista vazia.",
+        "operationId": "consultarHistorico",
+        "responses": {
+          "200": {
+            "description": "Histórico consultado.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoRegistosDTO"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/registos/encontrados": {
+      "get": {
+        "tags": [
+          "consulta-registos-controller"
+        ],
+        "operationId": "encontrados",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Encontrado"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/csrf": {
+      "get": {
+        "tags": [
+          "Autenticação"
+        ],
+        "operationId": "csrf",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obter o token CSRF",
+        "security": []
+      }
+    },
+    "/api/categorias/{id}/subcategorias": {
+      "get": {
+        "tags": [
+          "Categorias"
+        ],
+        "summary": "Listar as subcategorias de uma categoria",
+        "operationId": "consultarSubCategorias",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Subcategorias da categoria indicada.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubCategoriaDTO"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       }
     },
     "/api/categorias/buscar": {
       "get": {
         "tags": [
-          "categoria-controller"
+          "Categorias"
         ],
+        "summary": "Procurar categoria por nome",
         "operationId": "procurarCategoriaPorNome",
         "parameters": [
           {
@@ -848,7 +1693,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Categoria encontrada.",
             "content": {
               "*/*": {
                 "schema": {
@@ -856,15 +1701,41 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "O nome é obrigatório.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Categoria inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
       }
     },
     "/api/administradores/{codigoFuncionario}": {
       "get": {
         "tags": [
-          "administrador-controller"
+          "Administradores"
         ],
+        "summary": "Consultar administrador por código de funcionário",
         "operationId": "obter_3",
         "parameters": [
           {
@@ -879,7 +1750,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Administrador encontrado.",
             "content": {
               "*/*": {
                 "schema": {
@@ -887,8 +1758,96 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Administrador inexistente.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "sessaoHTTP": []
+          }
+        ]
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "operationId": "login",
+        "summary": "Iniciar sessão",
+        "responses": {
+          "204": {
+            "description": "Sessão iniciada."
+          },
+          "403": {
+            "description": "Token CSRF inválido ou em falta."
+          },
+          "401": {
+            "description": "Credenciais inválidas."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "username",
+                  "password"
+                ],
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "description": "Email ou código de funcionário."
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "tokenCSRF": []
+          }
+        ]
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "tags": [
+          "Autenticação"
+        ],
+        "operationId": "logout",
+        "summary": "Terminar sessão",
+        "responses": {
+          "204": {
+            "description": "Sessão terminada."
+          },
+          "403": {
+            "description": "Token CSRF inválido ou em falta."
+          }
+        },
+        "security": [
+          {
+            "sessaoHTTP": [],
+            "tokenCSRF": []
+          }
+        ]
       }
     }
   },
@@ -899,32 +1858,263 @@
         "properties": {
           "id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "nome": {
-            "type": "string"
+            "type": "string",
+            "example": "Casacos"
           },
           "categoriaId": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Categoria da subcategoria. Na criação, o ID da categoria vai no URL.",
+            "readOnly": true
           }
-        }
+        },
+        "required": [
+          "nome"
+        ]
       },
       "RegistoDTO": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "readOnly": true
           },
           "utilizadorId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Código de um utilizador existente.",
+            "example": 1
+          },
+          "titulo": {
+            "type": "string",
+            "example": "Casaco azul"
+          },
+          "descricao": {
+            "type": "string",
+            "example": "Casaco perdido na biblioteca."
+          },
+          "categoriaId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID de uma categoria existente.",
+            "example": 2
+          },
+          "subcategoriaId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID de uma subcategoria que pertence à categoria indicada.",
+            "example": 3
+          },
+          "marcaId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "ID de uma marca existente, se conhecida."
+          },
+          "local": {
+            "type": "string",
+            "example": "Biblioteca"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-01"
+          },
+          "hora": {
+            "type": "string",
+            "example": "14:30:00"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PERDIDO",
+              "ENCONTRADO",
+              "RECUPERADO"
+            ],
+            "example": "PERDIDO"
+          }
+        },
+        "required": [
+          "categoriaId",
+          "data",
+          "descricao",
+          "estado",
+          "subcategoriaId",
+          "titulo",
+          "utilizadorId"
+        ]
+      },
+      "MarcaDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+          },
+          "nome": {
+            "type": "string",
+            "description": "Nome único, apenas com letras.",
+            "example": "Adidas"
+          },
+          "registoIds": {
+            "type": "array",
+            "description": "IDs dos registos associados à marca.",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "readOnly": true
+          }
+        },
+        "required": [
+          "nome"
+        ]
+      },
+      "CategoriaDTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+          },
+          "nome": {
+            "type": "string",
+            "example": "Vestuário"
+          }
+        },
+        "required": [
+          "nome"
+        ]
+      },
+      "CriarUtilizadoresDTO": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "example": "Ana Silva"
+          },
+          "email": {
+            "type": "string",
+            "example": "ana@example.com"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "nome",
+          "password"
+        ]
+      },
+      "UtilizadorDTO": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "CriarAdministradorDTO": {
+        "type": "object",
+        "properties": {
+          "codigoFuncionario": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "AdministradorDTO": {
+        "type": "object",
+        "properties": {
+          "codigoFuncionario": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1002,
+            "minimum": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Ana Martins"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "ana.martins@example.com"
+          }
+        },
+        "required": [
+          "codigoFuncionario",
+          "email",
+          "nome"
+        ]
+      },
+      "PerfilSessao": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "administrador": {
+            "type": "boolean"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "HistoricoRegistosDTO": {
+        "type": "object",
+        "properties": {
+          "mensagem": {
+            "type": "string",
+            "description": "Mensagem apresentada quando não existem ocorrências."
+          },
+          "registos": {
+            "type": "array",
+            "description": "Registos ordenados por data e hora decrescentes.",
+            "items": {
+              "$ref": "#/components/schemas/RegistoDTO"
+            }
+          }
+        }
+      },
+      "Encontrado": {
+        "type": "object",
+        "properties": {
+          "id": {
             "type": "integer",
             "format": "int64"
           },
           "titulo": {
-            "type": "string"
-          },
-          "descricao": {
             "type": "string"
           },
           "categoriaId": {
@@ -953,99 +2143,37 @@
             "type": "string",
             "enum": [
               "PERDIDO",
-              "ENCONTRADO"
+              "ENCONTRADO",
+              "RECUPERADO"
             ]
           }
         }
       },
-      "MarcaDTO": {
+      "CsrfToken": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "nome": {
+          "token": {
             "type": "string"
           },
-          "registoIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            }
+          "parameterName": {
+            "type": "string"
+          },
+          "headerName": {
+            "type": "string"
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "sessaoHTTP": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
       },
-      "CategoriaDTO": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "nome": {
-            "type": "string"
-          }
-        }
-      },
-      "CriarUtilizadoresDTO": {
-        "type": "object",
-        "properties": {
-          "nome": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
-      "UtilizadorDTO": {
-        "type": "object",
-        "properties": {
-          "codigo": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "nome": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          }
-        }
-      },
-      "AdministradorDTO": {
-        "type": "object",
-        "properties": {
-          "codigoFuncionario": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "nome": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          }
-        }
-      },
-      "HistoricoRegistosDTO": {
-        "type": "object",
-        "properties": {
-          "mensagem": {
-            "type": "string"
-          },
-          "registos": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RegistoDTO"
-            }
-          }
-        }
+      "tokenCSRF": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN"
       }
     }
   }

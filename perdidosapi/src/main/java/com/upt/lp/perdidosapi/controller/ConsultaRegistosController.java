@@ -21,29 +21,25 @@ public class ConsultaRegistosController {
 
     public ConsultaRegistosController(EntityManager em) {
         this.em = em;
+        
     }
 
     /**
      * Dados disponíveis para consulta
      * dos objetos encontrados.
      */
-    public record Encontrado(
-            Long id,
-            String titulo,
-            Long categoriaId,
-            Long subcategoriaId,
-            Long marcaId,
-            String local,
-            LocalDate data,
-            LocalTime hora,
-            Estado estado
-    ) {}
+    
+    public record Encontrado(Long id,String titulo,Long categoriaId,Long subcategoriaId,
+    							Long marcaId,String local,LocalDate data,LocalTime hora,Estado estado) {
+    	
+    }
 
     /**
      * Lista todos os objetos encontrados.
      * Não devolve os dados do utilizador
      * nem a descrição privada.
      */
+    
     @GetMapping("/api/registos/encontrados")
     public List<Encontrado> encontrados() {
 
@@ -65,18 +61,15 @@ public class ConsultaRegistosController {
                          r.id desc
                 """, Encontrado.class)
 
-                .setParameter(
-                        "estado",
-                        Estado.ENCONTRADO
-                )
-
-                .getResultList();
+                .setParameter("estado",Estado.ENCONTRADO).getResultList();
+        
     }
 
     /**
      * Lista todas as subcategorias
      * para utilização nos filtros.
      */
+    
     @GetMapping("/api/subcategorias")
     public List<SubCategoriaDTO> subcategorias() {
 
