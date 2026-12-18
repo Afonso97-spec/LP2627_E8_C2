@@ -21,12 +21,47 @@ Equipa 8 | Ano Letivo 2026/2027
 
 ### 🔗 Acessos Rápidos
 
-[📚 Swagger UI](http://localhost:8080/swagger-ui/index.html) •
-[📄 OpenAPI JSON](http://localhost:8080/v3/api-docs) •
-[🌐 Servidor Local](http://localhost:8080) •
+[📚 Swagger Editor Online](https://editor.swagger.io/) •
+[📄 OpenAPI JSON](docs/openapi.json) •
+[🌐 Swagger UI Local](http://localhost:8080/swagger-ui/index.html) •
 [💻 Terceira Componente](https://github.com/Afonso97-spec/LP2627_E8_C3)
 
 </div>
+
+---
+
+> [!TIP]
+> **Consulta rápida da documentação da API**
+>
+> Para visualizar a documentação sem executar o servidor, basta abrir
+> o ficheiro [openapi.json](docs/openapi.json), copiar todo o seu
+> conteúdo e colá-lo no [Swagger Editor](https://editor.swagger.io/).
+
+---
+
+## 📑 Índice
+
+- [📖 Descrição do Projeto](#descricao)
+- [🎯 Objetivos](#objetivos)
+- [🛠️ Tecnologias Utilizadas](#tecnologias)
+- [🏗️ Arquitetura do Projeto](#arquitetura)
+- [📂 Estrutura do Projeto](#estrutura)
+- [⚙️ Configuração do Projeto](#configuracao)
+- [🗄️ Configuração da Base de Dados](#database)
+- [🚀 Execução da Aplicação](#execucao)
+- [🔐 Sistema de Autenticação](#autenticacao)
+- [👥 Perfis e Permissões](#permissoes)
+- [🌐 Endpoints da API REST](#endpoints)
+- [📦 Estados dos Registos](#estados)
+- [📚 Swagger e OpenAPI](#swagger)
+- [📬 Utilização do Postman](#postman)
+- [🧪 Exemplos de Pedidos](#exemplos)
+- [✅ Testes Funcionais](#testes)
+- [⚠️ Tratamento de Erros](#erros)
+- [🔒 Segurança e Confidencialidade](#seguranca)
+- [🔄 Integração com a Terceira Componente](#integracao)
+- [📋 Organização do Trabalho](#organizacao)
+- [👨‍💻 Equipa de Desenvolvimento](#equipa)
 
 ---
 
@@ -94,7 +129,8 @@ Os principais objetivos desta componente são:
 | 📦 Maven | Gestão de dependências e compilação |
 | 🔄 JSON | Formato de troca de dados |
 | 📬 Postman | Realização de testes à API REST |
-| 📚 Swagger UI | Visualização da documentação da API |
+| 📚 Swagger UI | Visualização interativa da documentação |
+| 📝 Swagger Editor | Consulta e edição da especificação OpenAPI |
 | 📄 OpenAPI | Especificação dos endpoints |
 | 💻 Eclipse | Ambiente de desenvolvimento |
 | 🐙 GitHub | Controlo de versões e trabalho colaborativo |
@@ -192,6 +228,9 @@ sequenceDiagram
 ```text
 perdidosapi/
 │
+├── docs/
+│   └── openapi.json
+│
 ├── src/
 │   ├── main/
 │   │   ├── java/
@@ -234,10 +273,11 @@ perdidosapi/
 └── README.md
 ```
 
-### 📁 Organização dos Packages
+### 📁 Organização dos Packages e Diretórios
 
-| Package | Responsabilidade |
-|---------|------------------|
+| Package / Diretório | Responsabilidade |
+|---------------------|------------------|
+| `docs` | Documentação da API em formato OpenAPI |
 | `controller` | Receção e processamento dos pedidos HTTP |
 | `entity` | Representação das entidades e enumerações |
 | `entityDTOs` | Objetos de transferência de dados |
@@ -480,13 +520,15 @@ http://localhost:8080/api
 | 🌐 Servidor | [localhost:8080](http://localhost:8080) |
 | 📡 API REST | `http://localhost:8080/api` |
 | 🔐 Token CSRF | [Obter token CSRF](http://localhost:8080/api/csrf) |
-| 📚 Swagger UI | [Abrir Swagger UI](http://localhost:8080/swagger-ui/index.html) |
-| 📘 Swagger alternativo | [Abrir Swagger](http://localhost:8080/swagger-ui.html) |
-| 📄 OpenAPI JSON | [Consultar documentação JSON](http://localhost:8080/v3/api-docs) |
+| 📚 Swagger UI Local | [Abrir Swagger UI](http://localhost:8080/swagger-ui/index.html) |
+| 📘 Swagger Local Alternativo | [Abrir Swagger](http://localhost:8080/swagger-ui.html) |
+| 📝 Swagger Editor Online | [Abrir Swagger Editor](https://editor.swagger.io/) |
+| 📄 OpenAPI Local | [Consultar documentação JSON](http://localhost:8080/v3/api-docs) |
+| 📂 OpenAPI do Repositório | [Consultar openapi.json](docs/openapi.json) |
 
 > [!TIP]
 > Para verificar rapidamente se o servidor está disponível, abrir o
-> Swagger UI ou realizar um pedido GET ao endpoint `/api/csrf`.
+> Swagger UI local ou realizar um pedido GET ao endpoint `/api/csrf`.
 
 ---
 
@@ -766,54 +808,143 @@ flowchart TD
 ## 📚 Documentação da API — Swagger e OpenAPI
 
 A documentação da API REST foi desenvolvida através do Springdoc
-OpenAPI e Swagger UI, permitindo consultar as operações disponíveis
-e compreender o funcionamento dos serviços implementados.
+OpenAPI, permitindo consultar as operações disponíveis e compreender
+o funcionamento dos serviços implementados.
+
+A documentação pode ser consultada de duas formas:
+
+- 🌍 Através do Swagger Editor online, utilizando o ficheiro OpenAPI.
+- 💻 Através do Swagger UI local, com o servidor em execução.
 
 <div align="center">
 
 ### 🚀 Aceder à documentação
 
-[![Swagger UI](https://img.shields.io/badge/ABRIR_SWAGGER_UI-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](http://localhost:8080/swagger-ui/index.html)
+[![Swagger Editor](https://img.shields.io/badge/ABRIR_SWAGGER_EDITOR-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)](https://editor.swagger.io/)
 
-[![OpenAPI](https://img.shields.io/badge/ABRIR_OPENAPI_JSON-0085CA?style=for-the-badge&logo=openapiinitiative&logoColor=white)](http://localhost:8080/v3/api-docs)
+[![OpenAPI JSON](https://img.shields.io/badge/CONSULTAR_OPENAPI_JSON-0085CA?style=for-the-badge&logo=openapiinitiative&logoColor=white)](docs/openapi.json)
+
+[![Swagger Local](https://img.shields.io/badge/ABRIR_SWAGGER_LOCAL-228B22?style=for-the-badge&logo=swagger&logoColor=white)](http://localhost:8080/swagger-ui/index.html)
 
 </div>
 
-### 🔗 Links da documentação
+---
 
-| Recurso | Acesso |
-|---------|--------|
-| 📚 Swagger UI | [Abrir documentação interativa](http://localhost:8080/swagger-ui/index.html) |
-| 📘 Swagger UI alternativo | [Abrir Swagger](http://localhost:8080/swagger-ui.html) |
-| 📄 OpenAPI JSON | [Consultar especificação da API](http://localhost:8080/v3/api-docs) |
+### 🌍 Opção 1 — Swagger Editor Online
 
-### 📚 Swagger UI
+Esta opção permite consultar a documentação da API sem ser necessário
+executar o servidor Spring Boot ou iniciar a base de dados MySQL.
+
+O ficheiro que contém a especificação OpenAPI da aplicação encontra-se
+disponível na pasta `docs` do repositório.
+
+```text
+docs/openapi.json
+```
+
+#### 📋 Como consultar a documentação
+
+1. Aceder à pasta [docs](docs/) do repositório.
+
+2. Abrir o ficheiro [openapi.json](docs/openapi.json).
+
+3. Clicar na opção `Raw` do GitHub para visualizar o conteúdo original
+   do ficheiro.
+
+4. Selecionar todo o conteúdo do ficheiro através de `Ctrl + A`.
+
+5. Copiar o conteúdo através de `Ctrl + C`.
+
+6. Aceder ao seguinte endereço:
+
+   **[https://editor.swagger.io/](https://editor.swagger.io/)**
+
+7. Selecionar e apagar o conteúdo de exemplo apresentado no painel
+   esquerdo do Swagger Editor.
+
+8. Colar o conteúdo do ficheiro `openapi.json` através de `Ctrl + V`.
+
+9. Caso seja apresentada uma opção de conversão para YAML, pode ser
+   aceite para facilitar a leitura da especificação.
+
+10. Consultar a documentação da API apresentada no painel direito.
+
+```mermaid
+flowchart TD
+    A[Abrir a pasta docs] --> B[Abrir openapi.json]
+    B --> C[Copiar todo o conteúdo]
+    C --> D[Aceder ao Swagger Editor]
+    D --> E[Apagar o conteúdo de exemplo]
+    E --> F[Colar o conteúdo do openapi.json]
+    F --> G[Visualizar a documentação da API]
+```
+
+> [!IMPORTANT]
+> Para consultar a documentação através do Swagger Editor online,
+> deve ser copiado todo o conteúdo do ficheiro `docs/openapi.json`,
+> incluindo as chavetas iniciais e finais.
+>
+> A consulta da documentação não exige a execução do servidor local.
+> A execução dos pedidos HTTP requer acesso ao servidor da API.
+
+---
+
+### 💻 Opção 2 — Swagger UI Local
 
 O Swagger UI disponibiliza uma interface gráfica que permite explorar
 os endpoints implementados na aplicação.
+
+Para utilizar esta opção, é necessário iniciar o servidor Spring Boot.
+
+#### 📋 Como consultar a documentação local
+
+1. Iniciar o MySQL.
+2. Executar a classe `PerdidosapiApplication.java`.
+3. Aguardar pelo arranque completo do servidor.
+4. Abrir o seguinte endereço no navegador.
+
+**[📚 Abrir Swagger UI Local](http://localhost:8080/swagger-ui/index.html)**
 
 ```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
-Também é possível utilizar o endereço alternativo, que redireciona
-para a mesma interface.
+Também é possível utilizar o endereço alternativo:
+
+**[📘 Abrir Swagger Local Alternativo](http://localhost:8080/swagger-ui.html)**
 
 ```text
 http://localhost:8080/swagger-ui.html
 ```
 
-### 📄 OpenAPI JSON
+---
 
-A especificação OpenAPI disponibiliza a representação estruturada
-da documentação da API em formato JSON.
+### 📄 Consultar a especificação OpenAPI diretamente
+
+Com o servidor em execução, a especificação OpenAPI gerada
+automaticamente pelo Springdoc pode ser consultada através do seguinte
+endereço:
+
+**[📄 Consultar OpenAPI JSON Local](http://localhost:8080/v3/api-docs)**
 
 ```text
 http://localhost:8080/v3/api-docs
 ```
 
-Esta especificação também pode ser utilizada para importar os
-endpoints para ferramentas de teste compatíveis com OpenAPI.
+O ficheiro disponibilizado na pasta `docs` inclui ainda a documentação
+das operações de login e logout implementadas através do Spring Security.
+
+---
+
+### 🔗 Resumo dos acessos à documentação
+
+| Recurso | Acesso | Servidor necessário |
+|---------|--------|:-------------------:|
+| 🌍 Swagger Editor Online | [Abrir Swagger Editor](https://editor.swagger.io/) | ❌ |
+| 📂 OpenAPI do Repositório | [Abrir openapi.json](docs/openapi.json) | ❌ |
+| 📚 Swagger UI Local | [Abrir Swagger UI](http://localhost:8080/swagger-ui/index.html) | ✅ |
+| 📘 Swagger Local Alternativo | [Abrir Swagger](http://localhost:8080/swagger-ui.html) | ✅ |
+| 📄 OpenAPI Local | [Consultar JSON](http://localhost:8080/v3/api-docs) | ✅ |
 
 ### 📋 Informação disponível na documentação
 
@@ -824,9 +955,10 @@ endpoints para ferramentas de teste compatíveis com OpenAPI.
 - ✅ Exemplos de pedidos e respostas;
 - ✅ Códigos de resposta HTTP;
 - ✅ Modelos de dados;
-- ✅ Descrição das operações.
+- ✅ Descrição das operações;
+- ✅ Informação sobre autenticação e permissões.
 
-### 🧪 Como utilizar o Swagger UI
+### 🧪 Como testar um endpoint através do Swagger UI
 
 1. Iniciar o servidor Spring Boot.
 2. Abrir o [Swagger UI](http://localhost:8080/swagger-ui/index.html).
@@ -864,16 +996,12 @@ autorização e proteção CSRF configuradas no servidor.
 | Especificação | OpenAPI 3.1.0 |
 | Biblioteca | Springdoc OpenAPI |
 | Versão do Springdoc | 3.0.3 |
-| Caminhos identificados na verificação | 22 |
-| Operações HTTP identificadas na verificação | 34 |
 | Formato da documentação | JSON |
-| Interface de visualização | Swagger UI |
-
-> [!IMPORTANT]
-> Para aceder à documentação, é necessário que a segunda componente
-> esteja em execução localmente na porta 8080.
->
-> Os endereços localhost apontam para o computador onde são abertos.
+| Caminhos documentados no ficheiro | 24 |
+| Operações HTTP documentadas no ficheiro | 36 |
+| Documentação online | Swagger Editor |
+| Documentação local | Swagger UI |
+| Localização | `docs/openapi.json` |
 
 ---
 
@@ -1373,6 +1501,7 @@ da API durante o desenvolvimento e a demonstração.
 
 - [ ] Verificar o acesso ao Swagger UI.
 - [ ] Consultar a especificação OpenAPI JSON.
+- [ ] Importar o ficheiro openapi.json no Swagger Editor.
 - [ ] Verificar os modelos dos DTOs.
 - [ ] Consultar os parâmetros dos endpoints.
 - [ ] Verificar os códigos de resposta documentados.
@@ -1439,8 +1568,9 @@ das operações.
 | Erro 404 | Confirmar o endpoint, o ID e as permissões |
 | Dependências em falta | Atualizar o projeto Maven |
 | Versão Java incompatível | Configurar o JDK 21 |
-| Swagger indisponível | Confirmar o arranque da aplicação e as dependências |
+| Swagger local indisponível | Confirmar o arranque da aplicação |
 | Swagger sem documentação | Verificar o endpoint `/v3/api-docs` |
+| Erro no Swagger Editor | Confirmar se foi copiado todo o conteúdo do ficheiro JSON |
 
 ---
 
@@ -1618,7 +1748,10 @@ Laboratório de Programação • Equipa 8 • 2026/2027
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-REST_API-green?logo=springboot)
 ![MySQL](https://img.shields.io/badge/MySQL-Database-blue?logo=mysql)
+![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1.0-brightgreen?logo=swagger)
 
+[📚 Swagger Editor](https://editor.swagger.io/) •
+[📄 Documentação OpenAPI](docs/openapi.json) •
 [⬆️ Voltar ao início](#-perdidos-e-achados)
 
 </div>
